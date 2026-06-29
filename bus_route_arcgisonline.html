@@ -12,9 +12,11 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    /* ===== 关键修改：允许页面滚动 ===== */
     html, body {
-      width: 100%; height: 100%;
-      overflow: hidden;
+      width: 100%;
+      min-height: 100vh; /* 改为最小高度，允许内容撑开 */
+      overflow-y: auto; /* 允许垂直滚动 */
       font-family: "Avenir Next", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
       background: #0f1117;
       color: #e6e8ef;
@@ -30,7 +32,8 @@
       padding: 0 24px;
       border-bottom: 1px solid #2a3b55;
       z-index: 10;
-      position: relative;
+      position: sticky; /* 让header固定在顶部 */
+      top: 0;
     }
 
     .header-left {
@@ -78,7 +81,8 @@
     /* ===== Body ===== */
     .app-body {
       display: flex;
-      height: calc(100vh - 56px);
+      flex-wrap: wrap; /* 小屏时自动换行 */
+      min-height: calc(100vh - 56px); /* 最小高度为剩余视口高度 */
     }
 
     /* ===== Sidebar ===== */
@@ -88,13 +92,20 @@
       border-right: 1px solid #1e293b;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       z-index: 5;
+      flex-shrink: 0;
+      min-height: 600px; /* 保证侧边栏有一定高度 */
     }
 
     .panel-section {
       padding: 16px 20px;
       border-bottom: 1px solid #1e293b;
+    }
+
+    /* ===== 修改：让优化建议区域正常显示 ===== */
+    .panel-section:last-of-type {
+      flex: 1;
+      overflow-y: visible; /* 改为可见，允许内容撑开 */
     }
 
     .panel-title {
@@ -255,10 +266,14 @@
     .map-wrap {
       flex: 1;
       position: relative;
-      overflow: hidden;
+      min-height: 500px; /* 确保地图有最小高度 */
+      height: 70vh; /* 设定地图高度为视口的70% */
     }
 
-    #viewDiv { width: 100%; height: 100%; }
+    #viewDiv {
+      width: 100%;
+      height: 100%;
+    }
 
     /* Metrics float */
     .metrics-float {
@@ -356,9 +371,42 @@
     /* Popup */
     .esri-popup__content { font-size: 13px; }
 
+    /* ===== 响应式优化 ===== */
     @media (max-width: 768px) {
-      .sidebar { position: absolute; left: -350px; transition: left 0.3s; height: 100%; }
-      .sidebar.open { left: 0; }
+      .sidebar {
+        width: 100%; /* 小屏时侧边栏占满 */
+        border-right: none;
+        border-bottom: 1px solid #1e293b;
+        min-height: auto;
+      }
+
+      .map-wrap {
+        height: 50vh; /* 小屏时地图高度减半 */
+        min-height: 300px;
+      }
+
+      .header-stat {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+      .header-title {
+        font-size: 14px;
+      }
+      .header-tag {
+        display: none;
+      }
+      .metrics-float {
+        width: 180px;
+        top: 10px;
+        right: 10px;
+        padding: 12px;
+      }
+      .metrics-float h3 {
+        font-size: 11px;
+      }
+      .metric-label, .metric-value {
+        font-size: 10px;
+      }
     }
   </style>
 </head>
@@ -416,7 +464,7 @@
       </div>
     </div>
 
-    <div class="panel-section" style="flex:1; overflow-y:auto;">
+    <div class="panel-section" style="flex:1;">
       <div class="panel-title">优化建议</div>
       <div id="suggestions"></div>
     </div>
@@ -438,7 +486,6 @@
       <div class="metric-row"><span class="metric-label">换乘便利性</span><span class="metric-value good">良好</span></div>
     </div>
 
-    <!-- ===== 修改后的注释 ===== -->
     <div class="legend-note">
       <strong>说明：</strong>当前展示数据为模拟演示数据，仅供功能演示参考。
     </div>
