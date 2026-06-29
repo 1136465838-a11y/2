@@ -12,9 +12,11 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
+    /* ===== 允许页面滚动 ===== */
     html, body {
-      width: 100%; height: 100%;
-      overflow: hidden;
+      width: 100%;
+      min-height: 100vh;
+      overflow-y: auto;
       font-family: "Avenir Next", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
       background: #0f1117;
       color: #e6e8ef;
@@ -30,7 +32,8 @@
       padding: 0 24px;
       border-bottom: 1px solid #2a3b55;
       z-index: 10;
-      position: relative;
+      position: sticky;
+      top: 0;
     }
 
     .header-left {
@@ -78,7 +81,8 @@
     /* ===== Body ===== */
     .app-body {
       display: flex;
-      height: calc(100vh - 56px);
+      flex-wrap: wrap;
+      min-height: calc(100vh - 56px);
     }
 
     /* ===== Sidebar ===== */
@@ -88,13 +92,29 @@
       border-right: 1px solid #1e293b;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       z-index: 5;
+      flex-shrink: 0;
+      min-height: 600px;
+      overflow-y: auto;  /* 关键修改：允许侧边栏滚动 */
     }
 
     .panel-section {
       padding: 16px 20px;
       border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;  /* 防止被压缩 */
+    }
+
+    /* ===== 修改：优化建议区域可滚动 ===== */
+    .panel-section:last-of-type {
+      flex: 1;
+      overflow-y: auto;  /* 关键修改：允许优化建议区域滚动 */
+      min-height: 200px;
+    }
+
+    /* ===== 线路列表容器 ===== */
+    #routeList {
+      max-height: 400px;  /* 限制最大高度 */
+      overflow-y: auto;   /* 列表本身可滚动 */
     }
 
     .panel-title {
@@ -255,10 +275,14 @@
     .map-wrap {
       flex: 1;
       position: relative;
-      overflow: hidden;
+      min-height: 500px;
+      height: 70vh;
     }
 
-    #viewDiv { width: 100%; height: 100%; }
+    #viewDiv {
+      width: 100%;
+      height: 100%;
+    }
 
     /* Metrics float */
     .metrics-float {
@@ -356,9 +380,47 @@
     /* Popup */
     .esri-popup__content { font-size: 13px; }
 
+    /* ===== 响应式优化 ===== */
     @media (max-width: 768px) {
-      .sidebar { position: absolute; left: -350px; transition: left 0.3s; height: 100%; }
-      .sidebar.open { left: 0; }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #1e293b;
+        min-height: auto;
+        max-height: 60vh;  /* 小屏时限制侧边栏高度 */
+      }
+
+      #routeList {
+        max-height: 200px;
+      }
+
+      .map-wrap {
+        height: 50vh;
+        min-height: 300px;
+      }
+
+      .header-stat {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+      .header-title {
+        font-size: 14px;
+      }
+      .header-tag {
+        display: none;
+      }
+      .metrics-float {
+        width: 180px;
+        top: 10px;
+        right: 10px;
+        padding: 12px;
+      }
+      .metrics-float h3 {
+        font-size: 11px;
+      }
+      .metric-label, .metric-value {
+        font-size: 10px;
+      }
     }
   </style>
 </head>
@@ -438,7 +500,6 @@
       <div class="metric-row"><span class="metric-label">换乘便利性</span><span class="metric-value good">良好</span></div>
     </div>
 
-    <!-- ===== 修改后的注释 ===== -->
     <div class="legend-note">
       <strong>说明：</strong>当前展示数据为模拟演示数据，仅供功能演示参考。
     </div>
